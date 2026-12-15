@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -38,6 +38,12 @@ function StorefrontContent() {
   const selectedBrand = searchParams.get("brand") || "All";
   const maxPrice = Number(searchParams.get("price") || MAX_PRICE_LIMIT);
 
+  const [draftQuery, setDraftQuery] = useState(searchQuery);
+
+  useEffect(() => {
+    setDraftQuery(searchQuery);
+  }, [searchQuery]);
+
   const updateQueryParams = (updates: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
 
@@ -58,8 +64,20 @@ function StorefrontContent() {
     router.replace(queryString ? `/?${queryString}` : "/", { scroll: false });
   };
 
+  useEffect(() => {
+    if (draftQuery === searchQuery) return;
+
+    const timer = setTimeout(() => {
+      updateQueryParams({ q: draftQuery.trim() ? draftQuery : null });
+    }, 150);
+
+    return () => clearTimeout(timer);
+  }, [draftQuery, searchQuery]);
+
+  const activeFilterText = draftQuery.trim() || searchQuery.trim();
+
   const filteredProducts = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizedQuery = activeFilterText.toLowerCase();
 
     return PRODUCTS.filter((product) => {
       const matchesCategory =
@@ -81,9 +99,10 @@ function StorefrontContent() {
 
       return matchesCategory && matchesBrand && matchesPrice && matchesSearch;
     });
-  }, [searchQuery, selectedCategory, selectedBrand, maxPrice]);
+  }, [activeFilterText, selectedCategory, selectedBrand, maxPrice]);
 
   const resetAllFilters = () => {
+    setDraftQuery("");
     router.replace("/", { scroll: false });
   };
 
@@ -94,6 +113,7 @@ function StorefrontContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
+            onClick={() => setDraftQuery("")}
             className="text-xl font-bold tracking-tight text-indigo-600 shrink-0"
           >
             Whatbytes
@@ -103,8 +123,8 @@ function StorefrontContent() {
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              value={searchQuery}
-              onChange={(e) => updateQueryParams({ q: e.target.value })}
+              value={draftQuery}
+              onChange={(e) => setDraftQuery(e.target.value)}
               placeholder="Search products..."
               aria-label="Search products"
               className="w-full pl-9 pr-4 py-2 text-sm bg-gray-100 border border-transparent rounded-lg focus:bg-white focus:border-indigo-500 focus:outline-none transition"
