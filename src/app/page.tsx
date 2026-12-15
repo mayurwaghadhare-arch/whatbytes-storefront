@@ -9,9 +9,9 @@ import {
   Star,
   SlidersHorizontal,
   RotateCcw,
-  Github,
+  Code2,
   Linkedin,
-  Twitter,
+  Share2,
   User,
 } from "lucide-react";
 import { PRODUCTS, Product } from "@/data/products";
@@ -328,7 +328,7 @@ function StorefrontContent() {
               aria-label="GitHub"
               className="hover:text-gray-900 transition"
             >
-              <Github className="w-4 h-4" />
+              <Code2 className="w-4 h-4" />
             </a>
             <a
               href="https://linkedin.com"
@@ -346,7 +346,7 @@ function StorefrontContent() {
               aria-label="Twitter"
               className="hover:text-gray-900 transition"
             >
-              <Twitter className="w-4 h-4" />
+              <Share2 className="w-4 h-4" />
             </a>
           </div>
         </div>
