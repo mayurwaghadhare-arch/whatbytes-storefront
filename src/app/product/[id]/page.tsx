@@ -1,19 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ShoppingCart, Star, Minus, Plus } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const params = useParams<{ id: string }>();
   const { addToCart, totalItems } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [addedNotice, setAddedNotice] = useState(false);
 
-  const product = PRODUCTS.find((item) => item.id === params.id);
+  const productId = typeof params?.id === "string" ? params.id : "";
+  const product = PRODUCTS.find((item) => item.id === productId);
 
   if (!product) {
     return (
@@ -139,5 +140,19 @@ export default function ProductDetailPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-600">
+          Loading product details...
+        </div>
+      }
+    >
+      <ProductDetailContent />
+    </Suspense>
   );
 }
