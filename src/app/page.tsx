@@ -10,7 +10,7 @@ import {
   SlidersHorizontal,
   RotateCcw,
   Code2,
-  Linkedin,
+  Globe,
   Share2,
   User,
 } from "lucide-react";
@@ -337,7 +337,7 @@ function StorefrontContent() {
               aria-label="LinkedIn"
               className="hover:text-gray-900 transition"
             >
-              <Linkedin className="w-4 h-4" />
+              <Globe className="w-4 h-4" />
             </a>
             <a
               href="https://twitter.com"
